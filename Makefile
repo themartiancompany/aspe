@@ -24,22 +24,41 @@ _PROJECT=aspe
 BIN_DIR=$(DESTDIR)$(PREFIX)/bin
 DATA_DIR=$(DESTDIR)$(PREFIX)/share
 DOC_DIR=$(DESTDIR)$(PREFIX)/share/doc/$(_PROJECT)
+MAN_DIR?=$(DESTDIR)$(PREFIX)/share/man
+
+_INSTALL_FILE=\
+  install \
+    -vDm644
+_INSTALL_DIR=\
+  install \
+    -vdm755
+_INSTALL_EXE=\
+  install \
+    -vDm755
 
 DOC_FILES=\
-  $(wildcard *.rst) \
-  $(wildcard *.md)
-SCRIPT_FILES=$(wildcard $(_PROJECT)/*)
+  $(wildcard \
+      *.rst) \
+  $(wildcard \
+      *.md)
+SCRIPT_FILES=\
+  $(wildcard \
+      $(_PROJECT)/*)
 
 all:
 
 check: shellcheck 
 
 shellcheck:
-	shellcheck -s bash $(FILES)
 
-install: install-scripts install-doc
+	shellcheck \
+	  -s \
+	    "bash" \
+	    $(SCRIPT_FILES)
 
-install:
+install: install-scripts install-doc install-man
+
+install-scripts:
 
 	install \
 	  -vDm755 \
@@ -54,5 +73,12 @@ install-doc:
 	  -t \
 	  $(DOC_DIR)
 
+install-man:
 
-.PHONY: check install install-scripts install-doc shellcheck
+	$(_INSTALL_DIR) \
+	  "$(MAN_DIR)/man1"
+	rst2man \
+	  "man/$(_PROJECT).1.rst" \
+	  "$(MAN_DIR)/man1/$(_PROJECT).1"
+
+.PHONY: check install install-doc install-man install-scripts shellcheck

@@ -1,6 +1,10 @@
 # Aspe
 
-Build recipes retrieval tool.
+Reference
+[Ur](
+  https://github.com/themartiancompany/ur)
+application store universal recipes
+retrieval tool.
 
 This program is a core component
 of the Ur, Life, DogeOS and the
@@ -23,6 +27,44 @@ meanings:
 - in Italian *aspè* means 'wait';
 - other meanings become apparent when using the
   program in combination with other *hip* tools.
+
+## Installation
+
+The program in this source repo
+can be installed from source using GNU Make.
+
+```bash
+make \
+  install
+```
+
+The software has been officially published on the
+the uncensorable
+[Ur](
+  https://github.com/themartiancompany/ur)
+user repository and application store as
+`aspe`.
+The source code is published on the
+[Ethereum Virtual Machine File System](
+  https://github.com/themartiancompany/evmfs)
+so it can't possibly be taken down.
+
+To install it from there just type
+
+```bash
+ur \
+  "aspe"
+```
+
+A censorable HTTP Github mirror of the recipe published there,
+containing a full list of the software dependencies needed to run the
+tools is hosted on
+[aspe-ur](
+  https://github.com/themartiancompany/aspe-ur).
+
+Be aware the mirror may not be updated could go offline any time as
+Github and more in general all HTTP resources are inherently
+unstable and censorable.
 
 ## License
 

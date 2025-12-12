@@ -67,8 +67,6 @@ _global_variables() {
   get_date=""
   ur_address=""
   ur_version=""
-  _libevm_global_variables
-  _libevm_app_global_variables
   retrieve_force=""
   verify_skip=""
   source_origin=""
@@ -1235,46 +1233,57 @@ $(_display_networks \
   options:
      -S <origin>            Source origin ('ur', 'gur', 'archlinux',
                             'aur').
-			    Default: ${source_origin}
+                            Default: ${source_origin}
      -P <publisher>         Source publisher. Valid for origins
                             are 'ur' and 'gur'. For 'gur'it defaults to
                             'themartiancompany', for 'ur' to the
-			    first trusted Ur publisher.
+                            first trusted Ur publisher.
                             Default: ${source_publisher}
-     -W <work_dir>          Work directory.
-			    Default: ${output_dir}
-     -o <output_dir>        Output directory.
-			    Default: ${output_dir}
      -r <revision>          Target recipe revision to retrieve.
                             Default: ${target_revision}
-     -A <ur_address>        Address of the UserRepository
-                            contract on the network.
-                            Default: ${ur_address}
-     -V <ur_version>        Version of the target UserRepository
-                            contract.
-                            Default: ${ur_version}
-     -u                     Whether to retrieve user repository
-                            address from user directory or custom
-                            deployment.
-                            Default: ${user_level}
-     -d <deployments_dir>   Contracts deployments directory.
-                            Default: ${deployments_dir}
-     -N <wallet_name>       Wallet name.
-                            Default: ${wallet_name}
-     -w <wallet_path>       Wallet path.
-                            Default: ${wallet_path}
-     -p <wallet_password>   Wallet password.
-                            Default: ${wallet_password}
-     -s <wallet_seed>       Wallet seed path.
-                            Default: ${wallet_seed}
-     -n <network>           EVM network name (${_networks[*]}).
-                            Default: ${target_network}
-     -k <api_key>           Etherscan-like service key.
-                            Default: ${api_key}
      -f                     If enabled attempts to retrieve the
                             build recipes from any of the available
                             sources.
                             Default: ${retrieve_force}
+     -U                     If enabled skips GPG signature check.
+                            Default: ${verify_skip}
+     -o <output-dir>        Output directory.
+                            Default: ${output_dir}
+
+  contract options:
+     -A <ur-address>        Address of the UserRepository
+                            contract on the network.
+                            Default: ${ur_address}
+     -V <ur-version>        Version of the target UserRepository
+                            contract.
+                            Default: ${ur_version}
+
+
+  libEVM options:
+     -n <network>           EVM network name (${_networks[*]}).
+                            Default: ${target_network}
+     -d <deployments-dir>   Contracts deployments directory.
+                            Default: ${deployments_dir}
+     -u                     Whether to retrieve user repository
+                            address from user directory or custom
+                            deployment.
+                            Default: ${user_level}
+
+  credentials options:
+     -N <wallet-name>       Wallet name.
+                            Default: ${wallet_name}
+     -w <wallet-path>       Wallet path.
+                            Default: ${wallet_path}
+     -p <wallet-password>   Wallet password.
+                            Default: ${wallet_password}
+     -s <wallet-seed>       Wallet seed path.
+                            Default: ${wallet_seed}
+     -k <api-key>           Etherscan-like service key.
+                            Default: ${api_key}
+
+  application options:
+     -W <work-dir>          Work directory.
+                            Default: ${output_dir}
 
      -c                     Colors.
      -h                     This message.
@@ -1294,64 +1303,90 @@ _show_config() {
   _msg_info "                  Source origin:   ${source_origin}"
   _msg_info "               Source publisher:   ${source_publisher}"
   _msg_info "                Target revision:   ${target_revision}"
-  _msg_info "                 Work directory:   ${work_dir}"
+  _msg_info "                 Force retrieve:   ${retrieve_force}"
+  _msg_info "    Skip signature verification:   ${verify_skip}"
+  _msg_info "                       Packages:   ${pkgs[@]}"
   _msg_info "               Output directory:   ${output_dir}"
+  _msg_info "             Contract options:"
   _msg_info "                     Ur address:   ${ur_address}"
   _msg_info "                     Ur version:   ${ur_version}"
-  _msg_info "                     User level:   ${user_level}"
+  _msg_info "               LibEVM options:"
+  _msg_info "                 Target network:   ${target_network}"
   _msg_info "          Deployments directory:   ${deployments_dir}"
+  _msg_info "                     User level:   ${user_level}"
+  _msg_info "          Credentials options:"
   _msg_info "                    Wallet name:   ${wallet_name}"
   _msg_info "                    Wallet path:   ${wallet_path}"
   _msg_info "                Wallet password:   ${wallet_password}"
   _msg_info "                    Wallet seed:   ${wallet_seed}"
-  _msg_info "                 Target network:   ${target_network}"
   _msg_info "                        API key:   ${api_key}"
-  _msg_info "                 Force retrieve:   ${retrieve_force}"
-  _msg_info "    Skip signature verification:   ${verify_skip}"
-  _msg_info "                       Packages:   ${pkgs[@]}"
+  _msg_info "          Application options:"
+  _msg_info "                 Work directory:   ${work_dir}"
 }
 
 _globals
 _global_variables
+_libevm_global_variables
+_libevm_app_global_variables
 _requirements
 # shellcheck disable=SC2004
 # shellcheck disable=SC2034
+getopts_opts="$( \
+  printf \
+    "%s" \
+    "S:P:r:fUo:" \
+    "A:V:" \
+    "$(_libevm_app_getopts_params_get)" \
+    "a:n:" \
+    "$(_wallet_getopts_params_get)" \
+    "W:cvh")"
 while \
   getopts \
-    'S:P:W:o:r:A:V:ud:N:w:p:s:n:k:fUcvh?' \
+    "${getopts_opts}" \
     arg; do
+  _wallet_getopts_case
+  _libevm_app_getopts_case
   case \
     "${arg}" in
-    S) override_source_origin="${OPTARG}" ;;
-    P) override_source_publisher="${OPTARG}" ;;
-    W) override_work_dir="${OPTARG}" ;;
-    o) override_output_dir="${OPTARG}" ;;
-    r) override_target_revision="${OPTARG}" ;;
-    A) override_ur_address="${OPTARG}" ;;
-    V) override_ur_version="${OPTARG}" ;;
-    u) override_user_level="y" ;;
-    d) override_deployments_dir="${OPTARG}" ;;
-    N) override_wallet_name="${OPTARG}" ;;
-    w) override_wallet_path="${OPTARG}" ;;
-    p) override_wallet_password="${OPTARG}" ;;
-    s) override_wallet_seed="${OPTARG}" ;;
-    n) override_target_network="${OPTARG}" ;;
-    k) override_api_key="${OPTARG}" ;;
-    f) override_retrieve_force="y" ;;
-    U) override_verify_skip="y" ;;
-    c) override_color="y" ;;
-    v) override_quiet="n" ;;
-    h|?) _set_overrides && \
-	 _usage \
-           0 ;;
+    S)
+      override_source_origin="${OPTARG}" ;;
+    P)
+      override_source_publisher="${OPTARG}" ;;
+    r)
+      override_target_revision="${OPTARG}" ;;
+    f)
+      override_retrieve_force="y" ;;
+    U)
+      override_verify_skip="y" ;;
+    o)
+      override_output_dir="${OPTARG}" ;;
+    A)
+      override_ur_address="${OPTARG}" ;;
+    V)
+      override_ur_version="${OPTARG}" ;;
+    n)
+      override_target_network="${OPTARG}" ;;
+    W)
+      override_work_dir="${OPTARG}" ;;
+    c)
+      override_color="y" ;;
+    v)
+      override_quiet="n" ;;
+    h) \
+      _set_overrides
+      _usage \
+        0 ;;
     *)
-    _msg_error \
-      "Invalid argument '${arg}'" \
-      0 && \
-    _set_overrides && \
-    _usage \
-      1
-    ;;
+      if [[ " ${getopts_opts} " != *"${arg}"* ]]; then
+        _msg=(
+          "Invalid argument '${arg}'."
+        )
+        _msg_error \
+          "${_msg[*]}" \
+          0
+        _usage \
+          1
+      fi ;;
   esac
 done
 shift \
@@ -1362,8 +1397,11 @@ pkgs+=(
   "$@"
 )
 if (( $# < 1 )); then
+  _msg=(
+    "No packages specified"
+  )
   _msg_error \
-    "No packages specified" \
+    "${_msg[*]}"
     0
   _usage \
     1
