@@ -63,12 +63,14 @@ _requirements() {
 
 # shellcheck disable=SC2034
 _global_variables() {
-  pkgs=()
+  target_pkgs=()
+  pkgs_amount=""
   get_date=""
   ur_address=""
   ur_version=""
   retrieve_force=""
   verify_skip=""
+  secret_names=()
   source_origin=""
   source_publisher=""
   target_revision=""
@@ -700,23 +702,29 @@ _archive_contents_check() {
   local \
     _pkg="${1}" \
     _archive="${2}" \
+    _secret_name="${3}" \
     _archive_contents=() \
     _file \
+    _target_name \
     _msg=()
+  _target_name="${_pkg}"
   _msg=(
     "Verifying '${_archive}'"
     "integrity for package '${_pkg}'."
   )
   _msg_info \
     "${_msg[*]}"
+  if [[ "${_secret_name}" != "" ]]; then
+    _target_name="${_secret_name}"
+  fi
   _archive_contents_read \
     "${_archive}"
   for _file in "${_archive_contents[@]}"; do
-    if [[ "${_file}" != "${_pkg}/"* && \
+    if [[ "${_file}" != "${_target_name}/"* && \
           "${_file}" != *"/" ]]; then
       _msg=(
         "Found '${_file}' in archive '${_archive}',"
-        "but all files must reside in the '${_pkg}/'"
+        "but all files must reside in the '${_target_name}/'"
         "directory."
       )
       _msg_error \
@@ -732,6 +740,7 @@ _recipe_archive_extract() {
     _recipe_archive="${2}" \
     _pkg_dir="${3}" \
     _verify_skip="${4}" \
+    _secret_name="${5}" \
     _msg=() \
     _tar_archive \
     _integrity_error \
@@ -754,7 +763,8 @@ _recipe_archive_extract() {
   fi
   _archive_contents_check \
     "${_pkg}" \
-    "${_tar_archive}"
+    "${_tar_archive}" \
+    "${_secret_name}"
   if [[ "${quiet}" == "n" ]]; then
     _tar_opts+=(
       -v
@@ -806,6 +816,7 @@ _ur_get() {
     _pkg="${8}" \
     _revision="${9}" \
     _verify_skip="${10}" \
+    _secret_name="${11}" \
     _validate_call_opts=() \
     _retrieve_call_opts=() \
     _ur_publishers_opts=() \
@@ -872,7 +883,8 @@ _ur_get() {
     "${_pkg}" \
     "${_recipe_archive}" \
     "${_pkg_dir}" \
-    "${_verify_skip}"
+    "${_verify_skip}" \
+    "${_secret_name}"
   _retrieved="true"
 }
 
@@ -894,6 +906,7 @@ _source_get_opts() {
       "${_pkg}"
       "${_revision}"
       "${_verify_skip}"
+      "${_secret_name}"
     )
   else
     _check_cmd \
@@ -984,12 +997,18 @@ _aspe() {
     _revision="${14}" \
     _work_dir="${15}" \
     _output_dir="${16}" \
+    _pkgs_amount="${17}" \
     _pkgs=() \
+    _secret_names=() \
+    _arg \
+    _index \
     _origin \
     _origins=() \
+    _pkg \
     _pkg_dir \
     _recipe_dir \
     _retrieved \
+    _secret_name \
     _ur_abi \
     _ur_bytecode \
     _ur_compiler_output \
@@ -997,8 +1016,16 @@ _aspe() {
     _cmd_args=() \
     _msg=()
   shift \
-    16
-  _pkgs=(
+    17
+  for _arg \
+    in $(seq \
+           "${_pkgs_amount}"); do
+    _pkgs+=(
+      "${1}"
+    )
+    shift
+  done
+  _secret_names=(
     "$@"
   )
   _work_dir_check
@@ -1018,7 +1045,9 @@ _aspe() {
     "UserRepository" \
     "_ur" \
     "${_ur_version}"
+  _index="0"
   for _pkg in "${_pkgs[@]}"; do
+    _secret_name="${secret_names["${_index}"]}"
     _retrieved="false"
     _pkg_dir="${_work_dir}/${_pkg}"
     for _origin in "${_origins[@]}"; do
@@ -1027,14 +1056,14 @@ _aspe() {
       "${_cmd[@]}" \
         "${_cmd_args[@]}"
       if [[ "${_retrieved}" == "true" ]]; then
-	if [[ "${_origin}" == "ur" ]]; then
+        if [[ "${_origin}" == "ur" ]]; then
           _recipe_dir="${_pkg_dir}/${_pkg}" 
-	else
+        else
           _recipe_dir="${_pkg_dir}" 
-	fi
+        fi
         mv \
           "${_recipe_dir}" \
-	  "${_output_dir}"
+          "${_output_dir}"
         break
       fi
       if [[ "${_retrieve_force}" == "n" ]]; then
@@ -1057,6 +1086,8 @@ _aspe() {
       _msg_info \
         "${_msg[*]}"
     fi
+    _index="$((
+      "${_index}" + 1 ))"
   done
 }
 
@@ -1085,14 +1116,8 @@ _source_publisher_auto_detect() {
     "source" \
     "publisher" \
     ""
-  _origin="$( \
-    _get \
-      "source" \
-      "origin")"
-  _publisher="$( \
-    _get \
-      "source" \
-      "publisher")"
+  _origin="${source_origin}"
+  _publisher="${source_publisher}"
   if [[ "${_publisher}" == "" ]]; then
     if [[ "${_origin}" == "ur" ]]; then
       _ur_publisher_auto_detect
@@ -1126,6 +1151,45 @@ _work_dir_auto_detect() {
     "${_work_dir}"
 }
 
+_secret_name_parse() {
+  local \
+    _pkg="${1}"
+  # TODO:
+  _secret_name=""
+}
+
+_secret_names_auto_detect() {
+  local \
+    _pkg \
+    _secret_name \
+    _secret_names_amount
+  if [[ "${secret_names[*]}" == "" ]]; then
+    for _pkg in "${target_pkgs[@]}"; do
+      _secret_name_parse \
+        "${_pkg}"
+      secret_names+=(
+        "${_secret_name}"
+      )
+    done
+  fi
+}
+
+_secret_names_check() {
+  local \
+    _msg=() \
+    _secret_names_amount
+  _secret_names_amount="${#secret_names[@]}"
+  if [[ "${_secret_names_amount}" != "${pkgs_amount}" ]]; then
+    _msg=(
+      "You must provide an equal amount"
+      "of pkgs and secret names."
+    )
+    _msg_error \
+      "${_msg[*]}" \
+      1
+  fi
+}
+
 # Set defaults and, if present, overrides
 # command line option parameters
 _set_overrides() {
@@ -1148,7 +1212,7 @@ _set_overrides() {
     "output" \
     "dir" \
     "$(realpath \
-         $(pwd))"
+         "${PWD}")"
   _set_override \
     "source" \
     "origin" \
@@ -1196,6 +1260,9 @@ _set_overrides() {
     "verify" \
     "skip" \
     "n"
+  pkgs_amount="${#target_pkgs[@]}"
+  _secret_names_auto_detect
+  _secret_names_check
 }
 
 
@@ -1247,6 +1314,10 @@ $(_display_networks \
                             Default: ${retrieve_force}
      -U                     If enabled skips GPG signature check.
                             Default: ${verify_skip}
+     -K <secret-name>       Replace Ur application name with
+			    provided (for private applications)
+                            published with a different name.
+                            Default: ${secret_name}
      -o <output-dir>        Output directory.
                             Default: ${output_dir}
 
@@ -1305,7 +1376,8 @@ _show_config() {
   _msg_info "                Target revision:   ${target_revision}"
   _msg_info "                 Force retrieve:   ${retrieve_force}"
   _msg_info "    Skip signature verification:   ${verify_skip}"
-  _msg_info "                       Packages:   ${pkgs[@]}"
+  _msg_info "                       Packages:   ${target_pkgs[*]}"
+  _msg_info "                   Secret names:   ${secret_names[*]}"
   _msg_info "               Output directory:   ${output_dir}"
   _msg_info "             Contract options:"
   _msg_info "                     Ur address:   ${ur_address}"
@@ -1334,7 +1406,7 @@ _requirements
 getopts_opts="$( \
   printf \
     "%s" \
-    "S:P:r:fUo:" \
+    "S:P:r:fUK:o:" \
     "A:V:" \
     "$(_libevm_app_getopts_params_get)" \
     "a:n:" \
@@ -1358,6 +1430,10 @@ while \
       override_retrieve_force="y" ;;
     U)
       override_verify_skip="y" ;;
+    K)
+      secret_names+=(
+        "${OPTARG}"
+      ) ;;
     o)
       override_output_dir="${OPTARG}" ;;
     A)
@@ -1393,7 +1469,7 @@ shift \
   $(( \
     OPTIND - 1 \
   ))
-pkgs+=(
+target_pkgs+=(
   "$@"
 )
 if (( $# < 1 )); then
@@ -1424,7 +1500,9 @@ app_opts+=(
   "${target_revision}"
   "${work_dir}"
   "${output_dir}"
-  "${pkgs[@]}"
+  "${pkgs_amount}"
+  "${target_pkgs[@]}"
+  "${secret_names[@]}"
 )
 _show_config
 _aspe \
