@@ -605,6 +605,7 @@ _recipe_archive_validate() {
     _publisher="${2}" \
     _gpg_out \
     _gpg_opts=() \
+    _gpg_symmetric_opts=() \
     _author \
     _msg=()
   _msg=(
@@ -614,13 +615,17 @@ _recipe_archive_validate() {
   )
   _msg_info \
     "${_msg[*]}"
-  _gpg_opts+=(
+  _gpg_symmetric_opts+=(
     --homedir
       "${_gnupg_home}"
+    --passphrase-fd
+      "n"
+    # Seemingly irrelevant
+    # for 'list-packets' command
     --with-colons
     --status-fd
       1
-    --verify
+    --list-packets
   )
   if [[ ! -e "${_archive}" ]]; then
     _msg=(
@@ -635,33 +640,67 @@ _recipe_archive_validate() {
       "'${_archive}.'"
     )
   fi
-  if [[ "${quiet}" == "y" ]]; then
-    _gpg_out="$( \
+  _gpg_symmetric_out="$(
+    echo \
+      "" |
       gpg \
-        "${_gpg_opts[@]}" \
-        "${_archive}" 2>/dev/null || \
-      true)"
-  elif [[ "${quiet}" == "n" ]]; then
-    _gpg_out="$( \
-      gpg \
-        "${_gpg_opts[@]}" \
-        "${_archive}" || \
-      true)"
-  fi
-  if [[ "${_gpg_out}" == "" ]]; then
-    _msg=(
-      "Error verifying archive signature."
-      "Try running 'ur-publishers update'."
+        "${_gpg_symmetric_opts[@]}" \
+        "${_archive}" |
+        grep \
+          "^:symkey enc"  || \
+    true)"
+  if [[ "${_gpg_symmetric_out}" == "" ]]; then
+    _gpg_opts+=(
+      --homedir
+        "${_gnupg_home}"
+      --with-colons
+      --status-fd
+        1
+      --verify
     )
-    _msg_error \
-      "${_msg[*]}" \
-      1
+    if [[ "${quiet}" == "y" ]]; then
+      _gpg_out="$(
+        gpg \
+          "${_gpg_opts[@]}" \
+          "${_archive}" \
+          2>"/dev/null" || \
+        true)"
+    elif [[ "${quiet}" == "n" ]]; then
+      _gpg_out="$(
+        gpg \
+          "${_gpg_opts[@]}" \
+          "${_archive}" || \
+        true)"
+    fi
+    if [[ "${_gpg_out}" == "" ]]; then
+      _msg=(
+        "Error verifying archive signature."
+        "Try running 'ur-publishers update'."
+      )
+      _msg_error \
+        "${_msg[*]}" \
+        1
+    fi
+    _signature_author_verify \
+      "${_publisher}" \
+      "${_gpg_out}"
+    _signature_keyring_verify \
+      "${_gpg_out}"
+  elif [[ "${_gpg_symmetric_out}" != "" ]]; then
+    # TODO:
+    #   to 
+    _msg=(
+      "Signature verification"
+      "for symmetrically encrypted"
+      "recipes not currently supported."
+      "Still, if you're able to open it"
+      "whatever man-in-the-middle willing"
+      "tampering with this archive must"
+      "be able to open it."
+    )
+    _msg_warning \
+      "${_msg[*]}"
   fi
-  _signature_author_verify \
-    "${_publisher}" \
-    "${_gpg_out}"
-  _signature_keyring_verify \
-    "${_gpg_out}"
 }
 
 _archive_contents_read() {
@@ -840,7 +879,7 @@ _ur_get() {
         "${_msg[*]}"
       if [[ "${quiet}" == "n" ]]; then
         _ur_publishers_opts+=(
-	  -v
+          -v
         )
       fi
       ur-publishers \
