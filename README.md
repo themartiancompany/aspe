@@ -123,21 +123,21 @@ repository's
 
 #### Manuals
 
-Manual entries for the `pub`
+Manual entries for the `aspe`
 can be consulted using the `man` utility and are
 automatically installed with the program.
 
 ```bash
 man \
-  pub
+  aspe
 ```
 
 The program manuals can be browsed in HTML format on the
 [`man`](
-  https://github.com/themartiancompany/pub-man)
+  https://github.com/themartiancompany/aspe-man)
 submodule repository
 [Github Pages](
-  https://themartiancompany.github.io/pub-man). 
+  https://themartiancompany.github.io/aspe-man). 
 
 
 ## License
