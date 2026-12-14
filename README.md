@@ -1,22 +1,27 @@
 [comment]: <> (SPDX-License-Identifier: AGPL-3.0)
 
-[comment]: <> (-------------------------------------------------------------)
-[comment]: <> (Copyright © 2023, 2024, 2025  Pellegrino Prevete)
+[comment]: <> (----------------------------------------------------)
+[comment]: <> (Copyright © 2024, 2025, 2026)
+[comment]: <> (            Pellegrino Prevete)
 [comment]: <> (All rights reserved)
-[comment]: <> (-------------------------------------------------------------)
+[comment]: <> (----------------------------------------------------)
 
 [comment]: <> (This program is free software: you can redistribute)
-[comment]: <> (it and/or modify it under the terms of the GNU Affero)
-[comment]: <> (General Public License as published by the Free)
-[comment]: <> (Software Foundation, either version 3 of the License.)
+[comment]: <> (it and/or modify it under the terms of the)
+[comment]: <> (GNU Affero General Public License as published)
+[comment]: <> (by the Free Software Foundation, either version)
+[comment]: <> (3 of the License.)
 
-[comment]: <> (This program is distributed in the hope that it will be useful,)
-[comment]: <> (but WITHOUT ANY WARRANTY; without even the implied warranty of)
-[comment]: <> (MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the)
-[comment]: <> (GNU Affero General Public License for more details.)
+[comment]: <> (This program is distributed in the hope that it)
+[comment]: <> (will be useful, but WITHOUT ANY WARRANTY;)
+[comment]: <> (without even the implied warranty of)
+[comment]: <> (MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.)
+[comment]: <> (See the GNU Affero General Public License)
+[comment]: <> (for more details.)
 
-[comment]: <> (You should have received a copy of the GNU Affero General Public)
-[comment]: <> (License along with this program.)
+[comment]: <> (You should have received a copy of the)
+[comment]: <> (GNU Affero General Public License)
+[comment]: <> (with this program.)
 [comment]: <> (If not, see <https://www.gnu.org/licenses/>.)
 
 # Aspe
@@ -93,6 +98,47 @@ tools is hosted on
 Be aware the mirror may not be updated could go offline any time as
 Github and more in general all HTTP resources are inherently
 unstable and censorable.
+
+A package stub has also been released on NPM as `asp-extended` which
+is published on
+[`aspe.js`](
+  https://github.com/themartiancompany/aspe.js)
+which can be installed with
+
+```bash
+npm \
+  install \
+    asp-extended
+```
+
+### Documentation
+
+Ur application store documentation in HTML format
+can be consulted on the
+[`ur-docs`](
+  https://github.com/themartiancompany/ur-docs)
+repository's
+[Github Pages](
+  https://themartiancompany.github.io/ur-docs).
+
+#### Manuals
+
+Manual entries for the `pub`
+can be consulted using the `man` utility and are
+automatically installed with the program.
+
+```bash
+man \
+  pub
+```
+
+The program manuals can be browsed in HTML format on the
+[`man`](
+  https://github.com/themartiancompany/pub-man)
+submodule repository
+[Github Pages](
+  https://themartiancompany.github.io/pub-man). 
+
 
 ## License
 
