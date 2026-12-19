@@ -88,7 +88,7 @@ _PUBLISH_TARGETS:=\
   publish-gh-pages
 _INSTALL_TARGETS:=\
   install-doc \
-  install-man
+  install-man \
   install-scripts
 _INSTALL_TARGETS_ALL:=\
   $(_INSTALL_TARGETS) \
