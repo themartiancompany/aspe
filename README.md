@@ -28,7 +28,7 @@
 
 Reference
 [Ur](
-  https://github.com/themartiancompany/ur)
+  https://ur.humaninstrumentalityproject.org)
 application store universal recipes
 retrieval tool.
 
@@ -37,7 +37,7 @@ of the Ur,
 [Life](
   https://github.com/archiso-profiles/tree/master/life),
 [DogeOS](
-  https://github.com/themartiancompany/dogeos)
+  https://dogeos.humaninstrumentalityproject.org)
 and the
 [Human Instrumentality Project](
   https://humaninstrumentalityproject.org).
@@ -74,7 +74,7 @@ make \
 The software has been officially published on the
 the uncensorable
 [Ur](
-  https://github.com/themartiancompany/ur)
+  https://ur.humaninstrumentalityproject.org)
 user repository and application store as
 `aspe`.
 The source code is published on the
@@ -114,7 +114,10 @@ npm \
 ### Documentation
 
 Ur application store documentation in HTML format
-can be consulted on the
+can be consulted on
+[`ur.docs.humaninstrumentalityproject.org`](
+  https://ur.docs.humaninstrumentalityproject.org);
+a mirror of the HTML documentation is on
 [`ur-docs`](
   https://github.com/themartiancompany/ur-docs)
 repository's
@@ -132,15 +135,22 @@ man \
   aspe
 ```
 
-The program manuals can be browsed in HTML format on the
+The program manuals can be browsed in HTML format on
+[`aspe.man.humaninstrumentalityproject.org`](
+  https://aspe.man.humaninstrumentalityproject.org).
+
+A mirror of the
 [`man`](
   https://github.com/themartiancompany/aspe-man)
-submodule repository
+submodule repository containing manuals' source
+code is on The Martian Company's
 [Github Pages](
   https://themartiancompany.github.io/aspe-man). 
 
 
 ## License
 
-This program is released under the GNU Affero General
-Public License version 3.
+This program is released by Pellegrino Prevete
+under the terms of the
+[GNU Affero General Public License version 3](
+  COPYING).
